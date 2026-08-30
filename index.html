@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sn1kers AI 0.4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#eef2ff;font:16px system-ui;min-height:100vh}
+.app{max-width:760px;margin:auto;padding:16px}.logo{text-align:center;font-size:28px;font-weight:800}.author{position:absolute;right:12px;top:10px;text-align:right;font-size:10px;opacity:.65;line-height:1.25}
+.sub{text-align:center;opacity:.6;font-size:13px;margin:2px 0 14px}.card,.msg{background:#121932;border:1px solid #29365f;border-radius:18px;padding:13px;margin:9px 0}
+.chat{min-height:58vh}.user{margin-left:12%;background:#26355e}.row{display:flex;gap:7px;position:sticky;bottom:0;padding:10px 0;background:#0b1020}
+input{flex:1;min-width:0;padding:13px;border-radius:14px;border:1px solid #344064;background:#11182d;color:#fff}
+button,label{padding:12px 14px;border:0;border-radius:14px;background:#526df0;color:#fff;font-weight:700}label{cursor:pointer}
+#preview{display:none;max-width:100%;max-height:220px;border-radius:14px;margin:8px 0}.hint{opacity:.7;font-size:13px}
+</style></head><body><div class="app">
+<div class="author">made in Turkmenistan<br>автор: Resul</div><div class="logo">🧠 Sn1kers AI</div><div class="sub">Учебный помощник · v0.5</div>
+<div class="card">💬 Настоящий ИИ · 📷 анализ фото · 📚 учёба</div>
+<div class="card"><h3 style="margin:0 0 8px">🎓 Обучение: от нуля до мастера</h3>
+<div class="hint">Выбери предмет — ИИ построит путь от основ до продвинутого уровня.</div>
+<div class="tools"><button onclick="startCourse('Математика')">➗ Математика</button><button onclick="startCourse('Химия')">🧪 Химия</button><button onclick="startCourse('Физика')">⚛️ Физика</button><button onclick="startCourse('Биология')">🧬 Биология</button></div></div>
+<div id="chat" class="chat"><div class="msg">Привет! Отправь вопрос или сфотографируй задание 📷</div></div>
+<img id="preview" alt="Фото задания">
+<div class="row"><label>📷<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+<input id="q" placeholder="Напиши вопрос..."><button id="send">➤</button></div>
+<div class="hint">Ответы требуют интернет-соединения и настроенного сервера.</div>
+</div>
+<script>
+const q=document.querySelector('#q'),f=document.querySelector('#file'),p=document.querySelector('#preview'),chat=document.querySelector('#chat');
+f.onchange=()=>{if(f.files[0]){p.src=URL.createObjectURL(f.files[0]);p.style.display='block'}};
+function add(t,c=''){let d=document.createElement('div');d.className='msg '+c;d.textContent=t;chat.appendChild(d);d.scrollIntoView({behavior:'smooth'});return d}
+function startCourse(subject){add("🎓 Начинаю обучение по "+subject,"user");add("Составь программу обучения по "+subject+" от абсолютного нуля до продвинутого уровня. Раздели её на уровни, темы и уроки. Начни с первого урока и объясняй простыми словами.");}
+async function send(){let text=q.value.trim(),img=f.files[0];if(!text&&!img)return;add(text||'📷 Фото задания','user');q.value='';let wait=add('⏳ Думаю...');
+try{let fd=new FormData();fd.append('question',text);if(img)fd.append('image',img);
+let r=await fetch('/api/ask',{method:'POST',body:fd});let d=await r.json();wait.remove();if(!r.ok)throw Error(d.error||'Ошибка сервера');add(d.answer)}
+catch(e){wait.remove();add('Не удалось получить ответ. Проверь подключение и настройку сервера.')}}
+document.querySelector('#send').onclick=send;q.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+</script></body></html>
